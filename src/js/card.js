@@ -86,6 +86,9 @@ export class Card {
 
     if (this.nextElement) {
       const currentElement = e.target.closest(".task");
+      if (this.nextElement.column === currentElement.dataset.column && this.nextElement.id > currentElement.dataset.id) {
+        this.nextElement.id--;
+      }
       this.insertBefore(
         currentElement.dataset.id,
         this.nextElement.id,
@@ -102,8 +105,7 @@ export class Card {
     }
 
     const currentElementCoord = currentElement.getBoundingClientRect();
-    const currentElementCenter =
-      currentElementCoord.y + currentElementCoord.height / 2;
+    const currentElementCenter = currentElementCoord.y + currentElementCoord.height / 2;
 
     return cursorPosition < currentElementCenter
       ? currentElement
@@ -114,9 +116,7 @@ export class Card {
     e.preventDefault();
 
     const activeElement = document.querySelector(".dragged");
-    const parentElement = e.target.classList.contains("tasks")
-      ? e.target
-      : e.target.closest(".tasks");
+    const parentElement = e.target.classList.contains("tasks") ? e.target : e.target.closest(".tasks");
     const currentElement = e.target.closest(".task");
     const isMoveable = activeElement !== currentElement && parentElement;
 
@@ -126,10 +126,7 @@ export class Card {
 
     const nextElement = this.getNextElement(e.clientY, currentElement);
 
-    if (
-      (nextElement && activeElement === nextElement.previousElementSibling) ||
-      activeElement === nextElement
-    ) {
+    if ((nextElement && activeElement === nextElement.previousElementSibling) || activeElement === nextElement) {
       return;
     }
 
@@ -148,7 +145,7 @@ export class Card {
     }
 
     const element = this.cards[columnFrom].splice(indexFrom, 1)[0];
-    if (!indexTo) {
+    if (indexTo === null) {
       this.cards[columnTo].push(element);
     } else {
       this.cards[columnTo].splice(indexTo, 0, element);
